@@ -236,6 +236,18 @@ body {
   animation: pulse-ring 2.4s var(--ease-out-expo) infinite;
 }
 
+/* Reservas: entrada de cada paso */
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Estado inicial de elementos animados: visibles por defecto (sin JS
    o con movimiento reducido). GSAP añade .js-anim al <html>. */
 .js-anim [data-reveal] {
@@ -247,8 +259,9 @@ body {
     scroll-behavior: auto;
   }
   .marquee-track,
-  .pulse-ring {
-    animation: none;
+  .pulse-ring,
+  [style*="stepIn"] {
+    animation: none !important;
   }
   .js-anim [data-reveal] {
     opacity: 1;

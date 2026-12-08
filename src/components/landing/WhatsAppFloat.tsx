@@ -13,7 +13,7 @@ export default function WhatsAppFloat() {
     const onScroll = () => setShow(window.scrollY > 400);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    const form = document.querySelector("#diagnostico form");
+    const form = document.querySelector("#agenda");
     const io = form && window.matchMedia("(max-width: 767px)").matches
       ? new IntersectionObserver(([e]) => setHideOverForm(e.isIntersecting), { threshold: 0.1 })
       : null;

@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Download,
   Loader2,
-  LogOut,
   RefreshCw,
   Search,
   X,
@@ -30,7 +29,7 @@ import {
 } from "./types";
 import type { Lead, LeadFilters, LeadStats } from "./types";
 
-type Props = { supabase: SupabaseClient; email: string; onSignOut: () => void };
+type Props = { supabase: SupabaseClient };
 type Toast = { kind: "ok" | "error"; text: string } | null;
 
 const EXPORT_BATCH = 1000;
@@ -40,7 +39,7 @@ function sourceLabel(v: string): string {
   return labelFor(KNOWN_SOURCES, v);
 }
 
-export function Dashboard({ supabase, email, onSignOut }: Props) {
+export function Dashboard({ supabase }: Props) {
   const [filters, setFilters] = useState<LeadFilters>(EMPTY_FILTERS);
   const [searchDraft, setSearchDraft] = useState("");
   const [page, setPage] = useState(0);
@@ -253,14 +252,13 @@ export function Dashboard({ supabase, email, onSignOut }: Props) {
   const selected = rows.find((r) => r.id === selectedId) ?? null;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <div className="w-full py-4">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Panel CRM</h1>
-          <p className="text-sm text-[#9CA3AF]">Prospectos del formulario de contacto</p>
+          <h2 className="text-lg font-semibold tracking-tight">Prospectos</h2>
+          <p className="text-sm text-[#9CA3AF]">Formulario de contacto y reservas de asesoría</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden text-sm text-[#9CA3AF] sm:inline">{email}</span>
           <button
             type="button"
             onClick={() => setShowStats((v) => !v)}
@@ -276,9 +274,6 @@ export function Dashboard({ supabase, email, onSignOut }: Props) {
             aria-label="Recargar datos"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden />
-          </button>
-          <button type="button" onClick={onSignOut} className={`${buttonClass} border border-white/10 hover:bg-white/5`}>
-            <LogOut className="h-4 w-4" aria-hidden /> Salir
           </button>
         </div>
       </header>

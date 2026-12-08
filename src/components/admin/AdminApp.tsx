@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { Database, Loader2, LogOut, ShieldAlert } from "lucide-react";
 import { getSupabaseBrowser, missingSupabaseEnv } from "@/lib/supabase-browser";
 import { LoginForm } from "./LoginForm";
-import { Dashboard } from "./Dashboard";
+import { AdminTabs } from "./AdminTabs";
 import { buttonClass } from "./types";
 
 type Phase = "loading" | "signed-out" | "checking" | "admin" | "no-access" | "error";
@@ -100,7 +100,7 @@ export function AdminApp() {
           </div>
         </Centered>
       ) : (
-        <Dashboard supabase={supabase} email={session?.user.email ?? ""} onSignOut={signOut} />
+        <AdminTabs supabase={supabase} email={session?.user.email ?? ""} onSignOut={signOut} />
       )}
     </div>
   );

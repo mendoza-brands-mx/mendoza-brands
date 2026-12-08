@@ -3,7 +3,7 @@
 Landing de alta conversión con CRM propio para una agencia especializada en pintores, contratistas y empresas de pintura.
 
 - **Frontend:** Next.js 16 (exportación estática), React 19, TypeScript, Tailwind CSS 4, GSAP + ScrollTrigger, Lucide.
-- **Backend:** Supabase (Postgres + Auth + Edge Function). Valida en servidor, filtra spam, limita envíos y avisa por Telegram, correo o WhatsApp.
+- **Backend:** Supabase (Postgres + Auth + Edge Functions). Agendador con anti-doble reserva, Google Calendar + Meet (OAuth), recordatorios con pg_cron y avisos por Telegram, correo o WhatsApp.
 - **Hosting:** cualquier hosting estático. Pensado para **Hostinger** (subir la carpeta `out/`); también funciona en Vercel o Netlify.
 
 ---
@@ -46,31 +46,64 @@ npm run dev                    # http://localhost:3000
 - **Resultados:** las cifras están en modo `demo` y llevan la etiqueta «Demostración». No hay testimonios ni clientes inventados. Cuando tengas casos verificables, llena `cases` y cambia a `mode: "real"`, o usa `"hidden"` para ocultar la sección.
 - Los textos legales son plantillas: complétalos y revísalos con un abogado.
 
-## 3. Base de datos y CRM (Supabase, plan gratis)
+## 3. Agenda de reuniones, base de datos y CRM (Supabase, plan gratis)
 
-Guía paso a paso: **[docs/BACKEND.md](docs/BACKEND.md)**. En resumen:
+La sección **#agenda** de la página es un agendador propio, parecido a Calendly. Tiene 4 pasos: fecha, horario, datos y confirmación. El visitante ve la disponibilidad **antes** de dar sus datos. La página `/reserva/?t=…` (enlace único y seguro) le permite reprogramar o cancelar.
+
+- **Sin Supabase** el agendador funciona en **modo demostración**: muestra horarios de ejemplo con un aviso, y al confirmar indica que la reserva no se guardó. Nunca muestra una confirmación falsa.
+- **Con Supabase**, al confirmar el servidor:
+  - vuelve a comprobar el horario;
+  - guarda la reserva con protección transaccional contra dobles reservas (restricción de exclusión en Postgres);
+  - crea el evento de Google Calendar con enlace de Meet, si Google está conectado;
+  - envía los avisos.
+- Las horas se guardan en UTC. El horario del admin es `America/Hermosillo` y el visitante ve y puede cambiar su propia zona horaria.
+
+Guía completa paso a paso, con todos los comandos: **[docs/BACKEND.md](docs/BACKEND.md)** (sección «Reservas»). En resumen:
 
 1. Crea un proyecto en supabase.com.
-2. Ejecuta `supabase/migrations/20261208000000_init.sql` en el SQL Editor.
-3. Despliega la función con `npx supabase functions deploy submit-lead --no-verify-jwt`.
-4. Configura los secretos `ALLOWED_ORIGINS=https://tudominio.com` e `IP_HASH_SALT=<texto aleatorio>`.
-5. Crea tu usuario en Auth > Users y dalo de alta en `admin_users` (el SQL está al final de la migración).
-6. Pon `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en `.env.local` y vuelve a compilar.
+2. En el SQL Editor ejecuta, en este orden:
+   1. `supabase/migrations/20261208000000_init.sql`
+   2. `supabase/migrations/20261209000000_bookings.sql`
+3. Despliega las funciones:
+   ```powershell
+   npx supabase functions deploy booking --no-verify-jwt
+   npx supabase functions deploy google-oauth --no-verify-jwt
+   npx supabase functions deploy booking-reminders --no-verify-jwt
+   ```
+4. Configura los secretos:
+   - Obligatorios: `ALLOWED_ORIGINS`, `IP_HASH_SALT`, `PUBLIC_SITE_URL`, `CRON_SECRET`.
+   - Para Google: `OAUTH_STATE_SECRET`.
+   - Lista completa: `supabase/functions/.env.example`.
+5. Crea tu usuario en Auth > Users y dalo de alta en `admin_users`.
+6. Pon `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en `.env.local`, o como *Variables* del repositorio si usas GitHub Pages, y vuelve a compilar.
+7. Opcional, pero recomendado:
+   - Google Calendar + Meet (OAuth, conectar en `/admin` → Integraciones).
+   - Resend con dominio verificado, para los correos al prospecto.
+   - Telegram.
+   - Recordatorios automáticos con `pg_cron` (`supabase/cron.sql`).
 
-**Panel `/admin/`:** búsqueda, filtros por estado, fuente, servicio y fechas, cambio de estado, notas, estadísticas y exportación CSV para Excel.
+**Panel `/admin/`** tiene cuatro pestañas:
+- **Prospectos.**
+- **Reuniones:** vistas Día, Semana, Mes y Lista; reprogramar, cancelar, notas, historial, estado de Google con reintento, CSV y estadísticas.
+- **Disponibilidad:** días y horarios, duración, intervalo, descanso, anticipación mínima, bloqueos y vacaciones, modalidad, y qué notificaciones están activas.
+- **Integraciones.**
 
-**Estados:** Nuevo, Contactado, Reunión agendada, Cotización enviada, Cliente contratado y No interesado.
+**Estados de reunión:** Confirmada, Reprogramada, Completada, Cancelada, Cliente no asistió y Cliente contratado.
 
 **Seguridad:**
-- El navegador nunca escribe directo en la base de datos.
-- RLS: solo los administradores leen, y solo pueden cambiar el estado.
-- Filtro anti-bots (campo trampa y tiempo mínimo de llenado).
-- Máximo 5 envíos por hora por IP. Las IP se guardan cifradas con hash.
+- El navegador nunca escribe directo en la base de datos y los secretos (Google, Resend, Telegram) solo viven en Supabase.
+- RLS: solo los administradores leen.
+- Campo trampa anti-bots y tiempo mínimo de llenado.
+- Límite de reservas por IP; las IP se guardan cifradas con hash.
 - CORS restringido a tu dominio.
+- La sincronización con Google usa un id determinista, así que un reintento nunca duplica el evento.
 
-**Notificaciones** (opcionales, como secretos de Supabase): Telegram, correo con Resend y WhatsApp Cloud API. Un canal sin credenciales queda **desactivado**, nunca simula un envío.
+**Notificaciones:**
+- **Al admin:** Telegram, correo y WhatsApp.
+- **Al prospecto:** confirmación con `.ics`, invitación de Google, recordatorios 24 h y 1 h antes, y avisos de reprogramación o cancelación.
+- Un canal sin credenciales queda **desactivado** y nunca simula un envío. Cada canal se puede apagar desde el panel.
 
-> **Turnstile (captcha):** el servidor ya lo soporta, pero el widget no está en el formulario. **No configures `TURNSTILE_SECRET_KEY`** hasta añadirlo, o los envíos serán rechazados.
+> El formulario anterior (función `submit-lead`) ya no está en la página. La función sigue en el repositorio por si la quieres reutilizar, pero no es necesario desplegarla.
 
 ## 4. Analítica y conversiones
 
@@ -81,15 +114,17 @@ Configura en `.env.local` **una** de estas opciones:
 | Momento | dataLayer / GA4 | Meta Pixel |
 |---|---|---|
 | Carga de página | page_view (automático) | PageView |
-| Clic en cualquier botón de WhatsApp | `whatsapp_click` {location} | Contact |
-| Clic en correo | `contact` | Contact |
+| El calendario entra en pantalla | `calendar_view` | ViewContent |
+| Elige una fecha | `date_select` | — |
+| Elige un horario | `time_select` | — |
 | Primer campo del formulario | `form_start` | — |
-| Guardado confirmado por el servidor | `form_submit` + `generate_lead` {event_id} | Lead (eventID = id del prospecto) |
+| Clic en cualquier botón de WhatsApp | `whatsapp_click` {location} | Contact |
+| **Reserva guardada por el servidor** | `generate_lead` + `booking_confirmed` {event_id} | Lead + Schedule (eventID = id de la reserva) |
 
+- La conversión principal **solo** se dispara cuando el servidor guardó la reserva, una sola vez por reserva (deduplicada por sesión y por `eventID`).
 - No se envían nombres, correos ni teléfonos a ninguna plataforma.
-- El Lead se deduplica por sesión y nunca se dispara si el guardado falla.
 - Nada se carga sin consentimiento: hay un banner de cookies con Consent Mode v2, que solo aparece si configuraste algún ID.
-- Los parámetros UTM, `gclid`, `fbclid` y el referrer se guardan con cada prospecto.
+- Los parámetros UTM, `gclid`, `fbclid` y el referrer se guardan con cada reserva.
 
 ## 5. Publicar en Hostinger
 

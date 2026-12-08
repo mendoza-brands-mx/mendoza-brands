@@ -22,8 +22,8 @@ export default function FinalCta() {
           className="display mx-auto mt-5 max-w-5xl text-[clamp(2.2rem,5.4vw,5rem)]"
         />
         <div data-reveal className="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-          <a href="#diagnostico" className="btn btn-primary">
-            Quiero más clientes <ArrowRight className="size-[18px]" aria-hidden />
+          <a href="#agenda" className="btn btn-primary">
+            Agenda tu asesoría gratuita <ArrowRight className="size-[18px]" aria-hidden />
           </a>
           <WhatsAppLink location="cierre">Contactar por WhatsApp</WhatsAppLink>
         </div>

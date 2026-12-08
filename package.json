@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:backend": "node scripts/test-validation.ts && node scripts/test-handler.ts && node scripts/test-sql.mjs"
+    "test:backend": "node scripts/test-validation.ts && node scripts/test-handler.ts && node scripts/test-booking-core.ts && node scripts/test-booking-handler.ts && node scripts/test-sql.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

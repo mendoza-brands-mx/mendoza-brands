@@ -6,7 +6,7 @@ import Services from "@/components/landing/Services";
 import GrowthSystem from "@/components/landing/GrowthSystem";
 import AdsShowcase from "@/components/landing/AdsShowcase";
 import Results from "@/components/landing/Results";
-import Diagnostic from "@/components/landing/Diagnostic";
+import Booking from "@/components/landing/Booking";
 import Faq from "@/components/landing/Faq";
 import FinalCta from "@/components/landing/FinalCta";
 import Footer from "@/components/landing/Footer";
@@ -57,7 +57,7 @@ export default function Home() {
         <GrowthSystem />
         <AdsShowcase />
         <Results />
-        <Diagnostic />
+        <Booking />
         <Faq />
         <FinalCta />
       </main>

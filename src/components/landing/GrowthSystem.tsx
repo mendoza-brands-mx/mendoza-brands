@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { motionQuery } from "@/components/motion/query";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { BarChart3, Inbox, Megaphone, Palette, ScanSearch, Smartphone } from "lucide-react";
+import { ArrowRight, BarChart3, Inbox, Megaphone, Palette, ScanSearch, Smartphone } from "lucide-react";
 import Split from "@/components/motion/Split";
 import { steps } from "@/content/copy";
 
@@ -155,6 +155,11 @@ export default function GrowthSystem() {
             );
           })}
         </ol>
+        <div className="mt-14 text-center">
+          <a href="#agenda" className="btn btn-primary">
+            Reserva tu reunión <ArrowRight className="size-[18px]" aria-hidden />
+          </a>
+        </div>
       </div>
     </section>
   );

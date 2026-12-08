@@ -1,4 +1,4 @@
-import { Check, Clapperboard, KanbanSquare, LayoutTemplate, Magnet, Megaphone, Search } from "lucide-react";
+import { ArrowRight, Check, Clapperboard, KanbanSquare, LayoutTemplate, Magnet, Megaphone, Search } from "lucide-react";
 import Split from "@/components/motion/Split";
 import { services, type Service } from "@/content/services";
 import { withBase } from "@/config/paths";
@@ -67,6 +67,11 @@ export default function Services() {
             );
           })}
         </ul>
+        <div data-reveal className="mt-12 text-center">
+          <a href="#agenda" className="btn btn-primary">
+            Descubre cómo podemos ayudarte <ArrowRight className="size-[18px]" aria-hidden />
+          </a>
+        </div>
       </div>
     </section>
   );

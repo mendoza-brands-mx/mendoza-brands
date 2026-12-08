@@ -6,3 +6,17 @@ project_id = "pintores-web"
 # Función pública: el formulario envía la anon key igual, pero la seguridad
 # la dan CORS, honeypot, límite por IP, Turnstile opcional y la validación.
 verify_jwt = false
+
+[functions.booking]
+# Reservas públicas (anon key). Las rutas admin validan dentro el JWT del
+# usuario + admin_users; los tokens de gestión se comparan por sha256.
+verify_jwt = false
+
+[functions.google-oauth]
+# Google redirige el navegador sin cabecera Authorization: la autorización
+# se valida dentro (JWT del admin al iniciar + state firmado con HMAC).
+verify_jwt = false
+
+[functions.booking-reminders]
+# La llama pg_cron con la cabecera x-cron-secret (CRON_SECRET).
+verify_jwt = false

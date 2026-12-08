@@ -41,7 +41,7 @@ export default function Hero() {
           </p>
 
           <div data-reveal className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <a href="#diagnostico" className="btn btn-primary">
+            <a href="#agenda" className="btn btn-primary">
               Quiero conseguir más clientes
               <ArrowRight className="size-[18px]" aria-hidden />
             </a>

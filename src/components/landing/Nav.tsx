@@ -71,8 +71,8 @@ export default function Nav() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <a href="#diagnostico" className="btn btn-primary hidden !min-h-11 !px-5 whitespace-nowrap text-sm sm:inline-flex">
-            Solicitar diagnóstico gratuito
+          <a href="#agenda" className="btn btn-primary hidden !min-h-11 !px-5 whitespace-nowrap text-sm sm:inline-flex">
+            Agenda tu asesoría gratuita
             <ArrowRight className="size-4" aria-hidden />
           </a>
           <button
@@ -118,8 +118,8 @@ export default function Nav() {
           ))}
         </ul>
         <div className="mt-auto grid gap-3">
-          <a href="#diagnostico" onClick={() => setOpen(false)} className="btn btn-primary w-full">
-            Solicitar diagnóstico gratuito
+          <a href="#agenda" onClick={() => setOpen(false)} className="btn btn-primary w-full">
+            Agenda tu asesoría gratuita
           </a>
           <WhatsAppLink location="menu_movil" className="btn btn-ghost w-full" />
         </div>

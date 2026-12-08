@@ -134,6 +134,15 @@ function hasAnalytics() {
   return !!getConsent()?.analytics;
 }
 
+/** true la primera vez en la sesión (evita eventos duplicados). */
+function onceInSession(key: string) {
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, "1");
+  } catch {}
+  return true;
+}
+
 /** Evento genérico (sin datos personales). */
 function emit(gaName: string, params: Dict = {}, pixel?: { name: string; params?: Dict; eventID?: string }) {
   if (typeof window === "undefined") return;
@@ -160,6 +169,27 @@ export const track = {
     } catch {}
     emit("form_start", { form_id: "diagnostico" });
   },
+  /* ---------- Reservador ---------- */
+  calendarView() {
+    if (onceInSession("bd_cal_view")) emit("calendar_view", { form_id: "reserva" }, { name: "ViewContent", params: { content_name: "calendario_reservas" } });
+  },
+  dateSelect() {
+    if (onceInSession("bd_cal_date")) emit("date_select", { form_id: "reserva" });
+  },
+  timeSelect() {
+    if (onceInSession("bd_cal_time")) emit("time_select", { form_id: "reserva" });
+  },
+  bookingFormStart() {
+    if (onceInSession("bd_cal_form")) emit("form_start", { form_id: "reserva" });
+  },
+  /** Conversión principal: solo cuando el servidor guardó la reserva. Sin datos personales. */
+  bookingConfirmed(bookingId: string, meta: { service_type?: string; budget?: string } = {}) {
+    if (!bookingId || !onceInSession(`bd_booking_${bookingId}`)) return;
+    const params = { form_id: "reserva", event_id: bookingId, service_type: meta.service_type, budget_range: meta.budget };
+    emit("generate_lead", params, { name: "Lead", params: { content_name: "asesoria_gratuita" }, eventID: `lead_${bookingId}` });
+    emit("booking_confirmed", params, { name: "Schedule", params: { content_name: "asesoria_gratuita" }, eventID: `schedule_${bookingId}` });
+  },
+
   /** Solo después de que el servidor confirmó el guardado. */
   lead(leadId: string, meta: { service_type?: string; budget?: string } = {}) {
     try {
