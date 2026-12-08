@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mendoza Brands: sitio web de marketing para pintores
 
-## Getting Started
+Landing de alta conversión con CRM propio para una agencia especializada en pintores, contratistas y empresas de pintura.
 
-First, run the development server:
+- **Frontend:** Next.js 16 (exportación estática), React 19, TypeScript, Tailwind CSS 4, GSAP + ScrollTrigger, Lucide.
+- **Backend:** Supabase (Postgres + Auth + Edge Function). Valida en servidor, filtra spam, limita envíos y avisa por Telegram, correo o WhatsApp.
+- **Hosting:** cualquier hosting estático. Pensado para **Hostinger** (subir la carpeta `out/`); también funciona en Vercel o Netlify.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+---
+
+## 1. Ejecutar en tu computadora
+
+```powershell
+npm install
+copy .env.example .env.local   # y rellena lo que tengas
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `http://localhost:3000/?estatico` muestra la página sin animaciones (útil para capturas).
+- `http://localhost:3000/admin/` es el panel CRM.
+- `npm run test:backend` corre las pruebas de validación, de la función y de las políticas SQL.
+- `npm run build` genera el sitio final en `out/`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 2. Qué editar y dónde
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Quiero cambiar… | Archivo |
+|---|---|
+| Nombre, dominio, correo, ciudad, redes, colores | `src/config/site.ts` |
+| Teléfono de WhatsApp | `NEXT_PUBLIC_WHATSAPP_NUMBER` en `.env.local` |
+| Servicios (activar/desactivar con `enabled`) | `src/content/services.ts` |
+| Problemas, pasos del sistema, preguntas frecuentes | `src/content/copy.ts` |
+| Video del hero, antes/después, anuncios 9:16, galería | `src/content/media.ts` + archivos en `public/media/` |
+| Resultados (demo / reales / ocultos) | `site.results.mode` en `site.ts` + `src/content/results.ts` |
+| Título y palabras clave SEO | `src/content/seo.ts` |
+| Aviso de privacidad / Términos | `src/app/aviso-de-privacidad/page.tsx`, `src/app/terminos/page.tsx` |
 
-## Learn More
+**Paleta:** cambia los cinco colores en `palette` (`site.ts`); todo el sitio usa esas variables.
 
-To learn more about Next.js, take a look at the following resources:
+**Video del hero:** copia `casa.mp4` (H.264, sin audio, menos de 4 MB, 8 a 15 s) a `public/media/` y pon `videoMp4: "/media/casa.mp4"` en `media.ts`. No se reproduce con «movimiento reducido» ni con «ahorro de datos»; en esos casos se ve el póster.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Contenido provisional que debes reemplazar
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `⚠ PROVISIONAL` en `site.ts`: dominio, correo, ciudad y redes sociales.
+- El logotipo es tipográfico (`src/components/ui/Logo.tsx` y `public/favicon.svg`).
+- Las imágenes de `public/media/*.svg` son **ilustraciones de ejemplo**, generadas con `python scripts/generar-ilustraciones.py`. Reemplázalas por fotos y videos reales.
+- **Resultados:** las cifras están en modo `demo` y llevan la etiqueta «Demostración». No hay testimonios ni clientes inventados. Cuando tengas casos verificables, llena `cases` y cambia a `mode: "real"`, o usa `"hidden"` para ocultar la sección.
+- Los textos legales son plantillas: complétalos y revísalos con un abogado.
 
-## Deploy on Vercel
+## 3. Base de datos y CRM (Supabase, plan gratis)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Guía paso a paso: **[docs/BACKEND.md](docs/BACKEND.md)**. En resumen:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Crea un proyecto en supabase.com.
+2. Ejecuta `supabase/migrations/20261208000000_init.sql` en el SQL Editor.
+3. Despliega la función con `npx supabase functions deploy submit-lead --no-verify-jwt`.
+4. Configura los secretos `ALLOWED_ORIGINS=https://tudominio.com` e `IP_HASH_SALT=<texto aleatorio>`.
+5. Crea tu usuario en Auth > Users y dalo de alta en `admin_users` (el SQL está al final de la migración).
+6. Pon `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en `.env.local` y vuelve a compilar.
+
+**Panel `/admin/`:** búsqueda, filtros por estado, fuente, servicio y fechas, cambio de estado, notas, estadísticas y exportación CSV para Excel.
+
+**Estados:** Nuevo, Contactado, Reunión agendada, Cotización enviada, Cliente contratado y No interesado.
+
+**Seguridad:**
+- El navegador nunca escribe directo en la base de datos.
+- RLS: solo los administradores leen, y solo pueden cambiar el estado.
+- Filtro anti-bots (campo trampa y tiempo mínimo de llenado).
+- Máximo 5 envíos por hora por IP. Las IP se guardan cifradas con hash.
+- CORS restringido a tu dominio.
+
+**Notificaciones** (opcionales, como secretos de Supabase): Telegram, correo con Resend y WhatsApp Cloud API. Un canal sin credenciales queda **desactivado**, nunca simula un envío.
+
+> **Turnstile (captcha):** el servidor ya lo soporta, pero el widget no está en el formulario. **No configures `TURNSTILE_SECRET_KEY`** hasta añadirlo, o los envíos serán rechazados.
+
+## 4. Analítica y conversiones
+
+Configura en `.env.local` **una** de estas opciones:
+- **GTM:** solo `NEXT_PUBLIC_GTM_ID`, y dentro de GTM configuras GA4 y Meta Pixel.
+- **Directo:** `NEXT_PUBLIC_GA4_ID` y/o `NEXT_PUBLIC_META_PIXEL_ID`.
+
+| Momento | dataLayer / GA4 | Meta Pixel |
+|---|---|---|
+| Carga de página | page_view (automático) | PageView |
+| Clic en cualquier botón de WhatsApp | `whatsapp_click` {location} | Contact |
+| Clic en correo | `contact` | Contact |
+| Primer campo del formulario | `form_start` | — |
+| Guardado confirmado por el servidor | `form_submit` + `generate_lead` {event_id} | Lead (eventID = id del prospecto) |
+
+- No se envían nombres, correos ni teléfonos a ninguna plataforma.
+- El Lead se deduplica por sesión y nunca se dispara si el guardado falla.
+- Nada se carga sin consentimiento: hay un banner de cookies con Consent Mode v2, que solo aparece si configuraste algún ID.
+- Los parámetros UTM, `gclid`, `fbclid` y el referrer se guardan con cada prospecto.
+
+## 5. Publicar en Hostinger
+
+1. Rellena `.env.local` con los valores definitivos (dominio, WhatsApp, Supabase y analítica).
+2. Ejecuta `npm run build`. Se crea la carpeta `out/`.
+3. En hPanel, entra a **Archivos > Administrador de archivos > `public_html`**, borra el contenido por defecto y sube **el contenido** de `out/`, no la carpeta.
+   - Activa «mostrar archivos ocultos» para comprobar que subió `.htaccess`. Ese archivo fuerza HTTPS, gestiona el caché, la página 404 y las cabeceras de seguridad.
+4. Activa el SSL gratuito del dominio en hPanel.
+5. En Supabase, verifica que `ALLOWED_ORIGINS` incluya tu dominio, con y sin `www`.
+6. Prueba el formulario en producción. El prospecto debe aparecer en `/admin/`.
+
+Cada vez que cambies textos o variables, repite `npm run build` y vuelve a subir `out/`.
+
+**Demo en GitHub Pages:** el flujo `.github/workflows/deploy-pages.yml` compila y publica el sitio en cada push a `main` o `master`. La dirección será `https://<usuario>.github.io/<repositorio>/`.
+- La primera vez, en el repositorio ve a **Settings → Pages → Source: GitHub Actions**.
+- El número de WhatsApp y las claves públicas se ponen en **Settings → Secrets and variables → Actions → Variables**, con los mismos nombres que en `.env.example`.
+- La ruta base `/<repositorio>` se calcula sola.
+
+**Alternativa Vercel:** importa el repositorio, añade las mismas variables `NEXT_PUBLIC_*` y despliega. En Hostinger solo apuntas el DNS del dominio a Vercel.
+
+## 6. Estructura
+
+```
+src/
+  app/            page.tsx (landing), admin/, aviso-de-privacidad/, terminos/, sitemap, robots, OG
+  components/
+    landing/      Nav, Hero, Problems, Services, GrowthSystem, AdsShowcase, BeforeAfter, Results,
+                  Diagnostic(Form), Faq, FinalCta, Footer, WhatsAppFloat
+    motion/       Motion (GSAP global), Split (títulos), query (movimiento reducido / ?estatico)
+    tracking/     Tracking, ConsentBanner
+    admin/        Panel CRM
+  config/site.ts  Configuración central
+  content/        Textos, servicios, medios, resultados, SEO
+  lib/            leads-api, supabase-browser, tracking, attribution
+supabase/         migración SQL, Edge Function submit-lead, notificaciones
+scripts/          pruebas del backend y generador de ilustraciones
+public/           media/, favicon.svg, .htaccess
+```

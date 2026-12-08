@@ -1,0 +1,8 @@
+# Configuración mínima de Supabase CLI para este proyecto.
+# Solo se usa para `npx supabase functions deploy` / `db push`.
+project_id = "pintores-web"
+
+[functions.submit-lead]
+# Función pública: el formulario envía la anon key igual, pero la seguridad
+# la dan CORS, honeypot, límite por IP, Turnstile opcional y la validación.
+verify_jwt = false
