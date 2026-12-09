@@ -18,9 +18,9 @@ export const site = {
 
   contact: {
     // ⚠ PROVISIONAL
-    email: "hola@tudominio.com",
+    email: "Mendozabrandsmx@gmail.com",
     // Número en formato internacional SIN "+" ni espacios: 52 + 10 dígitos.
-    whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
+    whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "526623434729",
     whatsappMessage:
       "Hola, tengo un negocio de pintura y me interesa conocer sus servicios de publicidad para conseguir más clientes.",
     // ⚠ PROVISIONAL
