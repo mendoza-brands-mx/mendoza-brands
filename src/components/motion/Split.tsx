@@ -26,7 +26,7 @@ export default function Split({
     const isAccent = pi % 2 === 1;
     const words = part.split(/\s+/).filter(Boolean);
     const rendered = words.map((w, wi) => (
-      <span key={`${pi}-${wi}`} className="w inline-block overflow-hidden pb-[0.1em] align-bottom -mb-[0.1em]">
+      <span key={`${pi}-${wi}`} className="w inline-block overflow-hidden pb-[0.1em] pt-[0.18em] align-bottom -mb-[0.1em] -mt-[0.18em]">
         <span className={`inline-block ${isAccent && accent === "glow" ? "text-glow" : ""}`}>{w}</span>
       </span>
     ));

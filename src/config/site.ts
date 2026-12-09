@@ -10,7 +10,7 @@
 
 export const site = {
   // Nombre comercial (definitivo)
-  name: "Mendoza Brands",
+  name: "Leadsforcontractors",
   tagline: "Marketing para negocios de pintura",
   // ⚠ PROVISIONAL — dominio final (se usa en SEO, sitemap y Open Graph)
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.tudominio.com",
@@ -31,7 +31,7 @@ export const site = {
   // ⚠ PROVISIONAL — deja vacío ("") lo que no uses y no se mostrará
   social: {
     facebook: "",
-    instagram: "",
+    instagram: "https://www.instagram.com/leadsforcontractors/",
     tiktok: "",
     youtube: "",
     linkedin: "",

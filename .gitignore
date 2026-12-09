@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# supabase cli
+/supabase/.temp/
+
+# documentos para el usuario (el repo es público)
+/entregables/

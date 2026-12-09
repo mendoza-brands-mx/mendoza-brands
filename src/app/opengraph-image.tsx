@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
+import { readFileSync } from "node:fs";
 import { palette, site } from "@/config/site";
+
+const logo = `data:image/png;base64,${readFileSync("public/favicon.png").toString("base64")}`;
 
 export const dynamic = "force-static";
 export const alt = `${site.name} — Marketing para pintores`;
@@ -23,7 +26,7 @@ export default function OgImage() {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 34, fontWeight: 800 }}>
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: `linear-gradient(135deg, ${palette.glow}, ${palette.electric})` }} />
+          <img src={logo} width={84} height={84} alt="" />
           {site.name}
         </div>
         <div style={{ display: "flex", flexDirection: "column", fontSize: 76, fontWeight: 900, lineHeight: 1, letterSpacing: -2 }}>

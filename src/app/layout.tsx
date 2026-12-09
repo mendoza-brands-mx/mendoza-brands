@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     description: seo.description,
   },
   robots: { index: true, follow: true },
-  icons: { icon: withBase("/favicon.svg") },
+  icons: { icon: withBase("/favicon.png"), apple: withBase("/logo.png") },
 };
 
 export const viewport: Viewport = {

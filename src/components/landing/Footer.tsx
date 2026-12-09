@@ -12,6 +12,14 @@ const socialLabels: Record<string, string> = {
   linkedin: "LinkedIn",
 };
 
+function InstagramIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={className} aria-hidden>
+      <rect x="3" y="3" width="18" height="18" rx="5.2" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export default function Footer() {
   const socials = Object.entries(site.social).filter(([, url]) => url);
   const year = new Date().getFullYear();
@@ -28,8 +36,14 @@ export default function Footer() {
             <ul className="mt-6 flex flex-wrap gap-2">
               {socials.map(([k, url]) => (
                 <li key={k}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/12 px-3.5 py-1.5 text-xs text-white/70 transition-colors hover:border-glow hover:text-white">
-                    {socialLabels[k] ?? k}
+                  <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${socialLabels[k] ?? k} (se abre en otra pestaña)`} className="inline-flex min-h-11 items-center rounded-full border border-white/12 px-4 text-sm text-white/80 transition-colors hover:border-glow hover:text-white">
+                    {k === "instagram" ? (
+                      <span className="inline-flex items-center gap-2">
+                        <InstagramIcon className="size-4 text-glow" /> @{url.replace(/\/+$/, "").split("/").pop()}
+                      </span>
+                    ) : (
+                      socialLabels[k] ?? k
+                    )}
                   </a>
                 </li>
               ))}

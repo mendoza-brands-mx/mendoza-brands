@@ -14,6 +14,14 @@
 import { withBase } from "@/config/paths";
 
 export const media = {
+  /** Video de ventas de la portada (editado en ../vsl-studio). */
+  vsl: {
+    mp4: withBase("/media/vsl-1080.mp4"),
+    mp4Mobile: withBase("/media/vsl-720.mp4"),
+    poster: withBase("/media/vsl-portada.jpg"),
+    title: "Cómo funciona nuestro sistema para negocios de pintura",
+    minutes: "4 min",
+  },
   hero: {
     // Deja "" para usar la animación de pintura incluida.
     videoMp4: "",
