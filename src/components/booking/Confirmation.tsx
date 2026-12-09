@@ -62,7 +62,7 @@ export default function Confirmation({ booking, token }: { booking: BookingPubli
               {booking.meeting_url ? (
                 <a href={booking.meeting_url} target="_blank" rel="noopener noreferrer" className="text-glow underline underline-offset-2">{booking.meeting_url}</a>
               ) : (
-                <span className="text-white/60">Te lo enviaremos por correo antes de la reunión.</span>
+                <span className="text-white/60">Te contactaremos para compartirte el enlace antes de la reunión.</span>
               )}
             </dd>
           </div>
